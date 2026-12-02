@@ -28,6 +28,18 @@ func (x Endian) Uint64(v *byte) uint64 {
 	return *(*uint64)(unsafe.Pointer(v))
 }
 
+func (x Endian) PutUint16(container *byte, v uint16) {
+	*(*uint16)(unsafe.Pointer(container)) = v
+}
+
+func (x Endian) PutUint32(container *byte, v uint32) {
+	*(*uint32)(unsafe.Pointer(container)) = v
+}
+
+func (x Endian) PutUint64(container *byte, v uint64) {
+	*(*uint64)(unsafe.Pointer(container)) = v
+}
+
 type LittleEndian struct{}
 
 var LittleEndianInstance LittleEndian
@@ -105,4 +117,27 @@ func (x BigEndian) Uint32(v *byte) uint32 {
 
 func (x BigEndian) Uint64(v *byte) uint64 {
 	return uint64(x.Uint32((*byte)(unsafe.Add(unsafe.Pointer(v), 4)))) | uint64(x.Uint32(v))<<32
+}
+
+func (x BigEndian) PutUint16(container *byte, v uint16) {
+	*(*byte)(unsafe.Pointer(container)) = byte(v >> 8)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 1)) = byte(v)
+}
+
+func (x BigEndian) PutUint32(container *byte, v uint32) {
+	*(*byte)(unsafe.Pointer(container)) = byte(v >> 24)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 1)) = byte(v >> 16)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 2)) = byte(v >> 8)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 3)) = byte(v)
+}
+
+func (x BigEndian) PutUint64(container *byte, v uint64) {
+	*(*byte)(unsafe.Pointer(container)) = byte(v >> 56)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 1)) = byte(v >> 48)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 2)) = byte(v >> 40)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 3)) = byte(v >> 32)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 4)) = byte(v >> 24)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 5)) = byte(v >> 16)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 6)) = byte(v >> 8)
+	*(*byte)(unsafe.Add(unsafe.Pointer(container), 7)) = byte(v)
 }
