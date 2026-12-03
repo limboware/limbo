@@ -9,7 +9,7 @@ import (
 
 func TestThatSocketCreateOk(t *testing.T) {
 	socket := INVALID_SOCKET
-	if err := MakeSocket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP, &socket); err != nil {
+	if err := MakeSocket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP, &socket); err != syscall.F_OK {
 		t.Errorf("socket: %d", socket)
 		return
 	}
@@ -26,12 +26,12 @@ func TestThatSocketListenOk(t *testing.T) {
 		}
 	}()
 
-	if err := MakeSocket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP, &socket); err != nil {
+	if err := MakeSocket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP, &socket); err != syscall.F_OK {
 		t.Errorf("socket: %d; err: %v\n", socket, err)
 		return
 	}
 
-	if err := socket.SetOptInt(syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); err != nil {
+	if err := socket.SetOptInt(syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); err != syscall.F_OK {
 		t.Errorf("%v\n", err)
 		return
 	}
@@ -64,14 +64,14 @@ func TestThatSocketListenOk(t *testing.T) {
 			syscall.AF_INET,
 			syscall.SOCK_STREAM|syscall.SOCK_NONBLOCK|syscall.SOCK_CLOEXEC,
 			0,
-			&client); err != nil {
+			&client); err != syscall.F_OK {
 			return
 		}
 
 		client.SetOptInt(syscall.IPPROTO_TCP, syscall.TCP_NODELAY, 1)
 
 		for range 1000 {
-			if err := client.Connect(&addr[0], addr.Len().Closer()); err != nil {
+			if err := client.Connect(&addr[0], addr.Len().Closer()); err != syscall.F_OK {
 				time.Sleep(time.Second)
 				t.Logf("conn err: %v \n", err)
 				continue

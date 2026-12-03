@@ -11,17 +11,8 @@ const INVALID_SOCKET = Socket(0)
 
 type Socket int
 
-func MakeSocket(domain int, typ int, proto int, buff *Socket) error {
-	fd, err := syscall.Socket(domain, typ, proto)
-
-	if err != nil {
-		*buff = INVALID_SOCKET
-		return err
-	}
-
-	*buff = Socket(fd)
-
-	return nil
+func MakeSocket(domain int, typ int, proto int, buff *Socket) syscall.Errno {
+	return CreateSocket(uintptr(domain), uintptr(typ), uintptr(proto), (*int)(buff))
 }
 
 func (x Socket) Bind(addr *byte, addrlen uint32) syscall.Errno {
@@ -40,19 +31,19 @@ func (x Socket) Accept4(addr *byte, addrlen *uint32, flags int, fd *int) syscall
 	return Accep4(uintptr(x.Int()), uintptr(unsafe.Pointer(addr)), uintptr(unsafe.Pointer(addrlen)), uintptr(flags), fd)
 }
 
-func (x Socket) Connect(addr *byte, addrlen uint32) error {
+func (x Socket) Connect(addr *byte, addrlen uint32) syscall.Errno {
 	return Connect(uintptr(x.Int()), uintptr(unsafe.Pointer(addr)), uintptr(addrlen))
 }
 
-func (x Socket) SetOptInt(level int, opt int, value int32) error {
+func (x Socket) SetOptInt(level int, opt int, value int32) syscall.Errno {
 	return SetOpt(uintptr(x.Int()), uintptr(level), uintptr(opt), uintptr(unsafe.Pointer(&value)), unsafe.Sizeof(value))
 }
 
-func (x Socket) SetOptByte(level int, opt int, value byte) error {
+func (x Socket) SetOptByte(level int, opt int, value byte) syscall.Errno {
 	return SetOpt(uintptr(x.Int()), uintptr(level), uintptr(opt), uintptr(unsafe.Pointer(&value)), unsafe.Sizeof(value))
 }
 
-func (x Socket) SetOptString(level int, opt int, value string) error {
+func (x Socket) SetOptString(level int, opt int, value string) syscall.Errno {
 	var p unsafe.Pointer
 	if len(value) > 0 {
 		p = unsafe.Pointer(&[]byte(value)[0])

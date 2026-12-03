@@ -4,6 +4,16 @@ import (
 	"syscall"
 )
 
+func CreateSocket(domain, typ, proto uintptr, fd *int) syscall.Errno {
+	r0, _, e1 := syscall.RawSyscall(syscall.SYS_SOCKET, domain, typ, proto)
+
+	if e1 == syscall.F_OK {
+		*fd = int(r0)
+	}
+
+	return e1
+}
+
 func GetOpt(socket, level, name, v, vsize uintptr) syscall.Errno {
 	_, _, e1 := syscall.Syscall6(syscall.SYS_GETSOCKOPT, socket, level, name, v, vsize, 0)
 	return e1
